@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>if (location.protocol === "file:") addEventListener("DOMContentLoaded", () => { document.body.textContent = "The store now needs its Python backend. Double-click start.bat in the project folder instead."; });</script>
+<title>Christmas and New Year offers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="bar">
+    <div class="left">
+      <a class="brand" href="/" data-brand></a>
+      <button class="loc" data-open="locDialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+        <span><small>Deliver to</small><b id="locText">Choose location</b></span>
+      </button>
+    </div>
+
+    <form class="search" id="searchForm" role="search">
+      <input id="search" type="search" placeholder="Search products and categories" aria-label="Search products and categories" autocomplete="off">
+      <button aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 5 5"/></svg></button>
+    </form>
+
+    <nav class="actions" aria-label="Your account">
+      <button data-open="supportDialog" aria-label="Contact support"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg><span>Contact support</span></button>
+      <button id="signBtn" aria-label="Sign in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5M4 12h11m-4-4 4 4-4 4"/></svg><span id="signText">Sign in</span></button>
+      <button data-open="cartDialog" aria-label="Cart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h3l2.5 11h10L21 7H7"/><circle cx="10" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg><span>Cart</span><em id="cartCount">0</em></button>
+      <div class="menu-wrap">
+        <button class="avatar" id="menuBtn" aria-label="Account menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"/></svg></button>
+        <div class="menu" id="menu" hidden>
+          <p><b id="accName"></b><small>Delivering to <span id="accLoc"></span></small></p>
+          <div id="menuLinks"></div>
+          <button id="menuOrders">Your orders</button>
+          <button data-open="locDialog">Change location</button>
+          <button id="menuSign"></button>
+        </div>
+      </div>
+    </nav>
+  </div>
+  <div class="lights" id="lights" aria-hidden="true"></div>
+</header>
+
+<main id="main">
+  <p class="problem" id="problem" role="alert" hidden></p>
+  <div id="homePage" hidden>
+  <div id="home">
+    <section class="hero" id="hero" hidden aria-label="Season offers">
+      <div class="panel xmas">
+        <div class="copy">
+          <p class="kind">Christmas offer</p>
+          <h1>Up to <span id="maxX"></span>% off every gift on your list</h1>
+          <a class="cta" href="#products">Shop all offers</a>
+        </div>
+        <svg class="art" viewBox="0 0 260 260" aria-hidden="true">
+          <path fill="#0f3d33" d="m130 22 48 66h-22l40 54h-25l45 62H44l45-62H64l40-54H82z"/>
+          <path fill="#7a4a2a" d="M118 204h24v30h-24z"/>
+          <path fill="#f5b83d" d="m130 4 6 13 14 2-10 10 2 14-12-7-12 7 2-14-10-10 14-2z"/>
+          <path d="M94 88q36 22 76 0M80 142q50 28 104 0M62 190q68 30 136 0" fill="none" stroke="#f5b83d" stroke-width="3"/>
+          <g fill="#fff"><circle cx="112" cy="97" r="6"/><circle cx="104" cy="154" r="7"/><circle cx="170" cy="202" r="7"/></g>
+          <g fill="#ff7a6b"><circle cx="150" cy="98" r="6"/><circle cx="154" cy="155" r="7"/><circle cx="92" cy="203" r="7"/></g>
+          <path fill="#fff" d="M18 196h58v44H18zM12 184h70v14H12z"/><path fill="#0f3d33" d="M41 184h12v56H41z"/>
+          <path d="M47 184q-24-6-16-18 10-6 16 18 6-24 16-18 8 12-16 18" fill="none" stroke="#0f3d33" stroke-width="5"/>
+          <path fill="#f5b83d" d="M184 208h56v32h-56z"/><path fill="#fff" d="M207 208h10v32h-10z"/>
+        </svg>
+      </div>
+      <div class="panel newyear">
+        <svg class="fire" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true" id="fire"></svg>
+        <div class="copy">
+          <p class="kind">New Year offer</p>
+          <h2>Then an extra <span id="maxN"></span>% off on top</h2>
+          <p class="count">Both offers end in <b id="count"></b></p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Shop by category</h2>
+      <div class="cats" id="cats"></div>
+    </section>
+
+    <section>
+      <h2>Industrial supplies</h2>
+      <div class="depts" id="depts"></div>
+    </section>
+
+    <section>
+      <h2>Trending offers</h2>
+      <div class="grid trending" id="trending"></div>
+    </section>
+  </div>
+
+  <section id="products">
+    <div class="head">
+      <h2 id="listTitle" aria-live="polite">All products</h2>
+      <button class="link" id="clear" hidden>Show everything</button>
+      <label>Sort by
+        <select id="sort">
+          <option value="saving">Biggest saving</option>
+          <option value="price_low">Price: low to high</option>
+          <option value="price_high">Price: high to low</option>
+        </select>
+      </label>
+    </div>
+    <div class="grid" id="grid"></div>
+    <button class="more" id="more" hidden></button>
+  </section>
+  </div>
+
+  <div id="categoryPage" hidden></div>
+</main>
+
+<footer>
+  <span>Practice project with sample products and prices. Not affiliated with Amazon.</span>
+  <a href="/architecture.html">System architecture</a>
+</footer>
+
+<dialog id="locDialog" aria-labelledby="locH">
+  <h2 id="locH">Where should we deliver?</h2>
+  <button class="cta wide" id="useLoc">Use my current location</button>
+  <p class="note" id="locNote" role="status"></p>
+  <form id="locForm">
+    <label for="locInput">Or enter a city or PIN code</label>
+    <div class="row"><input id="locInput" list="cityList" maxlength="40" required><button class="solid">Save</button></div>
+    <datalist id="cityList"></datalist>
+  </form>
+</dialog>
+
+<dialog id="signDialog" aria-labelledby="signH">
+  <h2 id="signH">Sign in</h2>
+  <p>This demo only needs a name. It stays in this browser, and no password is asked for.</p>
+  <form id="signForm">
+    <label for="nameInput">Your name</label>
+    <div class="row"><input id="nameInput" maxlength="24" required autocomplete="given-name"><button class="solid">Sign in</button></div>
+  </form>
+</dialog>
+
+<dialog id="supportDialog" aria-labelledby="supH">
+  <h2 id="supH">Contact support</h2>
+  <details open><summary>How do the two offers work together?</summary><p>The Christmas discount comes off first. The New Year discount is then taken off that lower price. The price on each product already includes both.</p></details>
+  <details><summary>When do the offers end?</summary><p id="supEnd">No offers are running right now.</p></details>
+  <details><summary>How do I change my delivery location?</summary><p>Select “Deliver to” at the top left of the page.</p></details>
+  <p class="note">Live chat is not connected in this demo.</p>
+</dialog>
+
+<dialog id="cartDialog" aria-labelledby="cartH">
+  <h2 id="cartH">Your cart</h2>
+  <div id="cartBody"></div>
+</dialog>
+
+<dialog id="checkoutDialog" aria-labelledby="checkH">
+  <h2 id="checkH">Checkout</h2>
+  <form id="checkoutForm">
+    <label for="coName">Full name</label><input id="coName" autocomplete="name" minlength="2" maxlength="100" required>
+    <label for="coPhone">Mobile number</label><input id="coPhone" type="tel" autocomplete="tel-national" pattern="(\+91[ \-]?)?[6-9][0-9]{9}" title="10-digit Indian mobile number" required>
+    <label for="coAddress">Delivery address</label><input id="coAddress" autocomplete="street-address" minlength="8" maxlength="300" required>
+    <label for="coPin">PIN code</label><input id="coPin" inputmode="numeric" autocomplete="postal-code" pattern="[1-9][0-9]{5}" title="6-digit PIN code" required>
+    <fieldset id="methods"><legend>Payment method</legend></fieldset>
+    <p class="error" id="checkoutError" role="alert"></p>
+    <button class="cta wide" id="placeOrder">Place order</button>
+  </form>
+</dialog>
+
+<dialog id="orderDialog" aria-labelledby="orderH">
+  <h2 id="orderH"></h2>
+  <div id="orderBody"></div>
+</dialog>
+
+<dialog id="ordersDialog" aria-labelledby="ordersH">
+  <h2 id="ordersH">Your orders</h2>
+  <div id="ordersBody"></div>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+<script src="/config.js"></script>
+<script src="/art.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

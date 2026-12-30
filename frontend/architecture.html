@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Online store: system architecture</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .bar { display:flex; justify-content:space-between; } .bar a:last-child { color:#fff; font-weight:600; }
+  main { max-width:1080px; } h1 { font-size:2.5rem; max-width:none; margin-bottom:12px; }
+  .lead { max-width:68ch; font-size:1.1rem; margin-bottom:28px; }
+  .scroll { overflow-x:auto; background:#fff; border-radius:14px; padding:18px; }
+  .scroll svg { display:block; min-width:900px; width:100%; }
+  svg text { font-family:Figtree,'Segoe UI',sans-serif; fill:var(--ink); font-size:15px; text-anchor:middle; }
+  svg .t { font-weight:700; } svg .s { font-size:13px; fill:var(--soft); } svg .w { fill:#fff; } svg .l { text-anchor:start; font-size:13px; fill:var(--soft); }
+  .wire { fill:none; stroke:#55645f; stroke-width:2; marker-end:url(#arrow); }
+  table { width:100%; border-collapse:collapse; min-width:640px; } th,td { text-align:left; vertical-align:top; padding:11px 12px; border-bottom:1px solid var(--line); } tr:last-child td { border:0; }
+  td:first-child { font-weight:600; white-space:nowrap; } ol { padding-left:22px; max-width:72ch; } li { margin-bottom:10px; }
+  section p { max-width:72ch; margin-bottom:12px; }
+</style>
+</head>
+<body>
+<header class="top"><div class="bar"><a class="brand" href="/" data-brand></a><a href="/">Back to the store</a></div></header>
+<main>
+  <h1>System architecture</h1>
+  <p class="lead">One website talks to one backend application, which is split into clear modules. That is enough for a new store and simple to run. A module can become its own service later, if traffic to it demands that.</p>
+  <p class="lead"><b>Built so far:</b> the storefront and a Python (FastAPI) backend with Catalog, Search, Offers, Location, cart pricing, and orders with payment records, on a MySQL database. Everything else here is planned.</p>
+
+  <section>
+    <div class="scroll">
+    <svg viewBox="0 0 1000 640" role="img" aria-label="The browser loads pages from a CDN and sends API requests through a gateway to the backend application. Its eight modules use a database, a Redis cache and a search index. A queue passes slow jobs to workers, which call email and courier providers. The backend talks to the payment provider directly.">
+      <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#55645f"/></marker></defs>
+
+      <rect x="370" y="10" width="260" height="60" rx="10" fill="#fbecc9"/><text class="t" x="500" y="36">Customer’s browser</text><text class="s" x="500" y="56">Storefront pages</text>
+      <rect x="60" y="10" width="200" height="60" rx="10" fill="#e4eae8"/><text class="t" x="160" y="36">CDN</text><text class="s" x="160" y="56">Pages, scripts, images</text>
+      <path class="wire" d="M260 40H368"/>
+      <path class="wire" d="M500 70v38"/><text class="l" x="512" y="94">API requests</text>
+      <rect x="370" y="110" width="260" height="60" rx="10" fill="#e4eae8"/><text class="t" x="500" y="136">API gateway</text><text class="s" x="500" y="156">HTTPS, sign-in check, rate limits</text>
+      <path class="wire" d="M500 170v38"/>
+
+      <rect x="60" y="210" width="880" height="190" rx="14" fill="#0f3d33"/><text class="t w" x="500" y="236">Backend application</text>
+      <g fill="#fff"><rect x="80" y="252" width="200" height="58" rx="8"/><rect x="293" y="252" width="200" height="58" rx="8"/><rect x="507" y="252" width="200" height="58" rx="8"/><rect x="720" y="252" width="200" height="58" rx="8"/><rect x="80" y="324" width="200" height="58" rx="8"/><rect x="293" y="324" width="200" height="58" rx="8"/><rect x="507" y="324" width="200" height="58" rx="8"/><rect x="720" y="324" width="200" height="58" rx="8"/></g>
+      <g><text class="t" x="180" y="277">Catalog</text><text class="s" x="180" y="297">Products, categories</text>
+      <text class="t" x="393" y="277">Search</text><text class="s" x="393" y="297">Search bar, trending</text>
+      <text class="t" x="607" y="277">Offers</text><text class="s" x="607" y="297">Christmas, New Year</text>
+      <text class="t" x="820" y="277">Location</text><text class="s" x="820" y="297">Delivery area</text>
+      <text class="t" x="180" y="349">Account</text><text class="s" x="180" y="369">Sign-in, profile</text>
+      <text class="t" x="393" y="349">Cart</text><text class="s" x="393" y="369">Items, quantities</text>
+      <text class="t" x="607" y="349">Orders</text><text class="s" x="607" y="369">Checkout, status</text>
+      <text class="t" x="820" y="349">Support</text><text class="s" x="820" y="369">Tickets, chat</text></g>
+
+      <path class="wire" d="M160 400v48"/><path class="wire" d="M387 400v48"/><path class="wire" d="M613 400v48"/><path class="wire" d="M840 400v48"/>
+      <rect x="60" y="450" width="200" height="60" rx="10" fill="#dfe8f7"/><text class="t" x="160" y="476">Database</text><text class="s" x="160" y="496">MySQL, main records</text>
+      <rect x="287" y="450" width="200" height="60" rx="10" fill="#dfe8f7"/><text class="t" x="387" y="476">Redis</text><text class="s" x="387" y="496">Carts, cached prices</text>
+      <rect x="513" y="450" width="200" height="60" rx="10" fill="#dfe8f7"/><text class="t" x="613" y="476">OpenSearch</text><text class="s" x="613" y="496">Product search index</text>
+      <rect x="740" y="450" width="200" height="60" rx="10" fill="#dfe8f7"/><text class="t" x="840" y="476">Queue</text><text class="s" x="840" y="496">Jobs to do later</text>
+
+      <path class="wire" d="M840 510v58"/>
+      <rect x="740" y="570" width="200" height="60" rx="10" fill="#e4eae8"/><text class="t" x="840" y="596">Workers</text><text class="s" x="840" y="616">Run jobs, retry failures</text>
+      <path class="wire" d="M740 600H489"/>
+      <path class="wire" d="M273 400v168"/><text class="l" x="285" y="544">Payment requests and confirmations</text>
+      <rect x="60" y="570" width="427" height="60" rx="10" fill="#f9e1dc"/><text class="t" x="273" y="596">Outside providers</text><text class="s" x="273" y="616">Payment, email and SMS, courier</text>
+    </svg></div>
+  </section>
+
+  <section>
+    <h2>What powers each part of the page</h2>
+    <div class="scroll"><table>
+      <tr><th>On the page</th><th>Module</th><th>Example request</th></tr>
+      <tr><td>Current location</td><td>Location: turns coordinates or a PIN code into a delivery area</td><td>GET /api/location?lat=…&amp;lon=…</td></tr>
+      <tr><td>Search bar</td><td>Search: matches product, category and heading names</td><td>GET /api/products?q=watch</td></tr>
+      <tr><td>Account, Sign in</td><td>Account (planned): handles sign-in, profile and addresses</td><td>POST /api/sessions</td></tr>
+      <tr><td>Contact support</td><td>Support (planned): opens a ticket linked to an order</td><td>POST /api/tickets</td></tr>
+      <tr><td>Categories</td><td>Catalog: main headings, their sub-categories and products</td><td>GET /api/products?category=drilling-machines</td></tr>
+      <tr><td>Trending offers</td><td>Catalog and Offers: products marked as trending, with offer prices</td><td>GET /api/products?trending=true</td></tr>
+      <tr><td>Cart</td><td>Cart: the browser keeps the items and the backend prices them</td><td>POST /api/cart/price</td></tr>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>How the two offers are applied</h2>
+    <p>Each offer is a database row with a name, a percentage, a start time and an end time, so starting or ending a sale needs no code change. The Christmas discount comes off first, and the New Year discount comes off the result.</p>
+    <p>Example: headphones at ₹4,999 become ₹2,999 with 40% off for Christmas, then ₹2,699 with an extra 10% off for New Year.</p>
+    <p>The backend always works out the price. It never trusts a price sent by the browser.</p>
+  </section>
+
+  <section>
+    <h2>What will happen when someone orders</h2>
+    <ol>
+      <li>The customer selects checkout, and Orders reads the cart and gets current prices from Offers.</li>
+      <li>Orders reserves the stock and saves the order as “awaiting payment” in one database transaction.</li>
+      <li>The customer pays on the payment provider’s page, so card details never reach the store.</li>
+      <li>The provider confirms the payment to the backend, which marks the order as paid.</li>
+      <li>A job goes on the queue. Workers send the confirmation email and book the courier.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Main data</h2>
+    <div class="scroll"><table>
+      <tr><th>Table</th><th>Holds</th></tr>
+      <tr><td>users, addresses (planned)</td><td>Name, email, password hash, delivery addresses</td></tr>
+      <tr><td>categories, products</td><td>Main headings and sub-categories, product details, regular price (stock is planned)</td></tr>
+      <tr><td>offers, product_offers</td><td>Percentage, dates, order applied, and which products are included</td></tr>
+      <tr><td>orders, order_items</td><td>Status, address, and the exact price paid for each item</td></tr>
+      <tr><td>payments</td><td>Method, amount, status, reference and time for each attempt. Never card numbers, CVVs or PINs</td></tr>
+      <tr><td>tickets (planned)</td><td>Customer, related order, message, status</td></tr>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>Suggested build order</h2>
+    <ol>
+      <li>Storefront page with sample data. Done.</li>
+      <li>Python backend with Catalog, Search, Offers, Location and cart pricing. Done, on MySQL.</li>
+      <li>Orders and payment records. Done, with cash on delivery and test payments. Accounts and a real payment provider come next.</li>
+      <li>Queue and workers, then Support.</li>
+      <li>CDN, Redis and OpenSearch once real traffic shows they are needed.</li>
+    </ol>
+  </section>
+</main>
+<script src="config.js"></script><script>document.querySelector('[data-brand]').textContent = BRAND;</script>
+</body>
+</html>
