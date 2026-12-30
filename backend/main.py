@@ -80,7 +80,7 @@ def cart_price(cart: Cart, db=Depends(get_db)):
     quantities: dict[int, int] = {}
     for item in cart.items:
         quantities[item.id] = quantities.get(item.id, 0) + item.quantity
-    return store.price_cart(db, quantities)
+    return {**store.price_cart(db, quantities), "can_order": orders.can_order(db)}
 
 
 class NewOrder(Cart):

@@ -18,6 +18,11 @@ def _now() -> datetime:
     return datetime.now(timezone.utc).replace(tzinfo=None, microsecond=0)  # stored as UTC
 
 
+def can_order(db: Connection) -> bool:
+    """Online, orders need a real database. Vercel's temporary files would lose them."""
+    return not (is_online() and db.dialect.name == "sqlite")
+
+
 def test_payments_on() -> bool:
     """Test payments work on your computer. Online they stay off unless TEST_PAYMENTS=on."""
     return not is_online() or os.getenv("TEST_PAYMENTS") == "on"
@@ -36,6 +41,8 @@ def _add_payment(db: Connection, order_id: int, method: str, amount: int, status
 
 
 def create(db: Connection, new) -> dict:
+    if not can_order(db):
+        raise OrderError("Online ordering is not open yet.")
     if new.method not in [m["id"] for m in payment_methods()]:
         raise OrderError("This payment method is not available.")
     existing = db.scalar(select(orders.c.token).where(orders.c.request_id == new.request_id))

@@ -130,7 +130,7 @@ async function renderCart() {
       <div><dt>Regular price</dt><dd>${rupees(c.regular)}</dd></div>
       ${c.savings.map(s => `<div><dt>${esc(s.name)}</dt><dd class="save">−${rupees(s.amount)}</dd></div>`).join('')}
       <div class="total"><dt>Total</dt><dd>${rupees(c.total)}</dd></div>
-    </dl><button class="cta wide" id="checkout">Checkout</button>`;
+    </dl>${c.can_order ? '<button class="cta wide" id="checkout">Checkout</button>' : '<p class="note">Online ordering is not open yet.</p>'}`;
   cartTotal = c.total;
 }
 function changeCart(id, by) {

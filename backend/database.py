@@ -3,10 +3,12 @@
 The connection comes from DATABASE_URL, set in .env on your computer or in the
 host's settings online, for example mysql://user:password@host:3306/online_store.
 TiDB Cloud's Vercel integration sets TIDB_HOST and similar names, which work too.
-Without either, a local SQLite file is used so the store still runs for development.
+Without either, a local SQLite file is used. On Vercel that file is temporary, so the
+store shows its products there but takes no orders until a database is connected.
 """
 import os
 import ssl
+import tempfile
 import time
 from pathlib import Path
 
@@ -103,6 +105,8 @@ def database_url() -> str:
         return URL.create("mysql", os.environ["TIDB_USER"], os.environ["TIDB_PASSWORD"], os.environ["TIDB_HOST"],
                           int(os.getenv("TIDB_PORT", "4000")), os.getenv("TIDB_DATABASE") or "test"
                           ).render_as_string(hide_password=False)
+    if os.getenv("VERCEL"):
+        return f"sqlite:///{(Path(tempfile.gettempdir()) / 'store.db').as_posix()}"
     if is_online():
         raise RuntimeError("DATABASE_URL is not set. Online, the store needs a MySQL database.")
     return f"sqlite:///{(ROOT / 'backend' / 'store.db').as_posix()}"

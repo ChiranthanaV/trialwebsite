@@ -132,6 +132,7 @@ def test_orders_reject_bad_input(client):
 
 
 def test_test_payments_are_off_online(client, monkeypatch):
+    monkeypatch.setattr("backend.orders.can_order", lambda db: True)
     order = client.post("/api/orders", json={**ORDER, "method": "upi"}).json()
     monkeypatch.setenv("APP_ENV", "production")
     assert [m["id"] for m in client.get("/api/payment-methods").json()] == ["cod"]
@@ -200,3 +201,17 @@ def test_vercel_installs_the_same_packages():
     lines = (database.ROOT / "requirements.txt").read_text().split()
     project = (database.ROOT / "pyproject.toml").read_text()
     assert lines and all(f'"{line}"' in project for line in lines)
+
+
+def test_vercel_without_a_database_shows_products_but_takes_no_orders(monkeypatch, tmp_path):
+    monkeypatch.setattr(database, "load_dotenv", lambda _: None)
+    monkeypatch.setattr(database.tempfile, "gettempdir", lambda: str(tmp_path))
+    monkeypatch.setattr(store, "now", lambda: datetime(2026, 12, 30, tzinfo=timezone.utc))
+    for key in ("DATABASE_URL", "TIDB_HOST"):
+        monkeypatch.delenv(key, raising=False)
+    monkeypatch.setenv("VERCEL", "1")
+    with TestClient(app) as c:
+        assert len(c.get("/api/products").json()) == 46
+        assert c.post("/api/cart/price", json={"items": [{"id": 1, "quantity": 1}]}).json()["can_order"] is False
+        refused = c.post("/api/orders", json=ORDER)
+        assert (refused.status_code, refused.json()["detail"]) == (409, "Online ordering is not open yet.")
