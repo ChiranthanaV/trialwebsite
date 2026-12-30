@@ -1,0 +1,6 @@
+tests/
+tools/
+*.bat
+*.sql
+.env
+backend/store.db

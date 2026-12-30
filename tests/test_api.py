@@ -171,3 +171,32 @@ def test_online_store_refuses_to_run_without_a_database(monkeypatch):
     monkeypatch.setenv("APP_ENV", "production")
     with pytest.raises(RuntimeError):
         database.database_url()
+
+
+def test_tidb_settings_from_vercel(monkeypatch):
+    monkeypatch.setattr(database, "load_dotenv", lambda _: None)
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    for key, value in {"HOST": "x.tidbcloud.com", "PORT": "4000", "USER": "abc.root", "PASSWORD": "p@ss/1", "DATABASE": "shop"}.items():
+        monkeypatch.setenv(f"TIDB_{key}", value)
+    url = make_url(database.database_url())
+    assert (url.host, url.port, url.username, url.password, url.database) == ("x.tidbcloud.com", 4000, "abc.root", "p@ss/1", "shop")
+
+
+@pytest.mark.parametrize("url,encrypted", [
+    ("mysql://a:b@gateway.tidbcloud.com:4000/shop", True),
+    ("mysql://a:b@db.example.com/shop?sslaccept=strict", True),
+    ("mysql://a:b@db.example.com/shop?ssl-mode=REQUIRED", True),
+    ("mysql://a:b@127.0.0.1:3306/shop", False),
+])
+def test_encryption(url, encrypted, monkeypatch):
+    seen = {}
+    monkeypatch.setattr(database, "create_engine", lambda parsed, **options: seen.update(url=parsed, **options))
+    database.build_engine(url)
+    assert ("ssl" in seen["connect_args"]) == encrypted
+    assert not seen["url"].query
+
+
+def test_vercel_installs_the_same_packages():
+    lines = (database.ROOT / "requirements.txt").read_text().split()
+    project = (database.ROOT / "pyproject.toml").read_text()
+    assert lines and all(f'"{line}"' in project for line in lines)

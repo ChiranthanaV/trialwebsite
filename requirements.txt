@@ -3,3 +3,4 @@ PyMySQL[rsa]==1.2.4
 python-dotenv==1.2.5
 SQLAlchemy==2.0.59
 uvicorn==0.54.0
+certifi==2026.11.20

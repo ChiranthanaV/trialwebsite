@@ -2,15 +2,20 @@
 
 The connection comes from DATABASE_URL, set in .env on your computer or in the
 host's settings online, for example mysql://user:password@host:3306/online_store.
-Without it, a local SQLite file is used so the store still runs for development.
+TiDB Cloud's Vercel integration sets TIDB_HOST and similar names, which work too.
+Without either, a local SQLite file is used so the store still runs for development.
 """
 import os
+import ssl
+import time
 from pathlib import Path
 
+import certifi
 from dotenv import load_dotenv
 from sqlalchemy import (Boolean, CheckConstraint, Column, DateTime, Engine, ForeignKey, Integer, MetaData, String, Table,
                         create_engine, delete, event, func, insert, select)
-from sqlalchemy.engine import make_url
+from sqlalchemy.engine import URL, make_url
+from sqlalchemy.exc import DBAPIError
 
 from . import catalog
 
@@ -86,7 +91,7 @@ payments = Table(
 
 
 def is_online() -> bool:
-    return bool(os.getenv("RAILWAY_ENVIRONMENT")) or os.getenv("APP_ENV") == "production"
+    return bool(os.getenv("VERCEL") or os.getenv("RAILWAY_ENVIRONMENT")) or os.getenv("APP_ENV") == "production"
 
 
 def database_url() -> str:
@@ -94,6 +99,10 @@ def database_url() -> str:
     url = os.getenv("DATABASE_URL", "").strip()
     if url:
         return url
+    if os.getenv("TIDB_HOST"):
+        return URL.create("mysql", os.environ["TIDB_USER"], os.environ["TIDB_PASSWORD"], os.environ["TIDB_HOST"],
+                          int(os.getenv("TIDB_PORT", "4000")), os.getenv("TIDB_DATABASE") or "test"
+                          ).render_as_string(hide_password=False)
     if is_online():
         raise RuntimeError("DATABASE_URL is not set. Online, the store needs a MySQL database.")
     return f"sqlite:///{(ROOT / 'backend' / 'store.db').as_posix()}"
@@ -107,8 +116,14 @@ def build_engine(url: str) -> Engine:
         engine = create_engine(parsed, connect_args={"check_same_thread": False})
         event.listen(engine, "connect", lambda connection, _: connection.execute("PRAGMA foreign_keys = ON"))
         return engine
+    connect_args = {"connect_timeout": 10}
+    # Cloud databases need encryption. Providers ask for it with differently named URL options.
+    tls_options = [key for key in parsed.query if key.lower().replace("-", "").replace("_", "").startswith("ssl")]
+    if tls_options or (parsed.host or "").endswith(".tidbcloud.com"):
+        parsed = parsed.difference_update_query(tls_options)
+        connect_args["ssl"] = ssl.create_default_context(cafile=certifi.where())
     # Check connections before use, because MySQL closes ones that sit idle.
-    return create_engine(parsed, pool_pre_ping=True, pool_recycle=280, connect_args={"connect_timeout": 10})
+    return create_engine(parsed, pool_pre_ping=True, pool_recycle=280, connect_args=connect_args)
 
 
 engine: Engine | None = None
@@ -118,10 +133,18 @@ def start(url: str | None = None) -> None:
     """Connect, create missing tables, and fill them if they are empty. Existing data is kept."""
     global engine
     engine = build_engine(url or database_url())
-    metadata.create_all(engine)
-    with engine.begin() as db:
-        if not db.scalar(select(func.count()).select_from(categories)):
-            load_catalog(db)
+    for attempt in range(4):
+        try:
+            metadata.create_all(engine)
+            with engine.begin() as db:
+                if not db.scalar(select(func.count()).select_from(categories)):
+                    load_catalog(db)
+            return
+        except DBAPIError:
+            # Online, two copies may start together and both try to create the tables.
+            if attempt == 3:
+                raise
+            time.sleep(0.5 * (attempt + 1))
 
 
 def get_db():
